@@ -4,4 +4,4 @@
 set -euo pipefail
 
 curl -fsSL https://tailscale.com/install.sh | sh
-tailscale up --auth-key="$TS_AUTHKEY" --hostname="$(hostname)" --operator=ubuntu
+tailscale up --auth-key="${TS_AUTHKEY:?TS_AUTHKEY is empty}" --hostname="$(hostname)" --operator=ubuntu --timeout=2m
