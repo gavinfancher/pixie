@@ -1,6 +1,11 @@
 #!ipxe
 
-set server 10.0.0.55
+set server 10.0.4.130
+
+# some DRAM-less NVMe drives (e.g. WD SN5100 in an HP EliteDesk G6 Mini) never
+# come up under Linux unless their power states are off. Passed on both sides
+# of --- so the installed system keeps them too.
+set nvme nvme_core.default_ps_max_latency_us=0 pcie_aspm=off
 
 :menu
 menu pixie  --  ${net0/mac}
@@ -22,7 +27,7 @@ goto install
 echo
 echo   pixie: booting ${image} from ${server}
 echo
-kernel http://${server}/images/${image}/vmlinuz initrd=initrd ip=dhcp url=http://${server}/images/${image}/image.iso autoinstall ds=nocloud-net;s=http://${server}/autoinstall/ ---
+kernel http://${server}/images/${image}/vmlinuz initrd=initrd ip=dhcp url=http://${server}/images/${image}/image.iso autoinstall ds=nocloud-net;s=http://${server}/autoinstall/ ${nvme} --- ${nvme}
 initrd http://${server}/images/${image}/initrd
 boot || goto failed
 

@@ -14,7 +14,7 @@ the "which boot file?" half of the same request.
 
 ## Requirements
 
-**The server** — a Linux VM with Docker, at a static `10.0.0.55` (reserved in
+**The server** — a Linux VM with Docker, at a static `10.0.4.130` (reserved in
 UniFi), on the same flat network as the machines you boot. PXE begins as a
 broadcast, so a router between them will break it.
 
@@ -73,7 +73,7 @@ Edit here, push to the VM:
 ```sh
 rsync -a --delete --exclude '.git' --exclude 'thoughts.md' \
   --exclude 'ipxe.efi' --exclude 'image.iso' --exclude 'vmlinuz' --exclude 'initrd' \
-  ./ ubuntu@10.0.0.55:~/pixie/
+  ./ ubuntu@10.0.4.130:~/pixie/
 ```
 
 Those excludes matter: without them `--delete` erases the images.
@@ -155,6 +155,11 @@ them.
   DHCP request, UniFi answers that one too, and overwrites `next-server` with
   the gateway. The machine then asks the router for the installer. The server
   address is written out in `boot.ipxe` instead.
+- **Some NVMe drives are invisible to Linux** even though the BIOS lists
+  them. A WD SN5100 in an HP EliteDesk G6 Mini gave "block probing did not
+  discover any disks" until `boot.ipxe` turned off NVMe power states
+  (`nvme_core.default_ps_max_latency_us=0 pcie_aspm=off`). They go after
+  `---` too, so the installed system keeps them after first boot.
 - **Secure Boot fails silently** — "image did not authenticate", then it moves
   on to the next boot device.
 - **A container on the default bridge never sees DHCP**, because DHCP is a
