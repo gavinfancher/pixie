@@ -1,15 +1,19 @@
-- name: Configure mini PCs
-  hosts: minipcs
+- name: Configure k8s machines
+  hosts: k8s_machines
   become: true
-  serial: 1
+  vars_prompt:
+    - name: ts_authkey
+      prompt: Tailscale auth key (tskey-auth-...)
+      private: true
   tasks:
-    - name: Upgrade all packages
+    - name: Set hostname from inventory
+      ansible.builtin.hostname:
+        name: "{{ inventory_hostname }}"
+
+    - name: Upgrade packages
       ansible.builtin.apt:
         update_cache: true
         upgrade: dist
-
-    - name: Remove packages no longer needed
-      ansible.builtin.apt:
         autoremove: true
 
     - name: Install packages
@@ -18,7 +22,14 @@
           - btop
           - neovim
           - fastfetch
-        state: present
+
+    - name: Install Docker
+      ansible.builtin.script: scripts/install-docker.sh
+
+    - name: Install Tailscale
+      ansible.builtin.script: scripts/tailscale-install.sh
+      environment:
+        TS_AUTHKEY: "{{ ts_authkey }}"
 
     - name: Check whether a reboot is required
       ansible.builtin.stat:
