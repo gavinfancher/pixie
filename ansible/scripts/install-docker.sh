@@ -3,4 +3,5 @@
 set -euo pipefail
 
 apt-get install -y docker.io
+apt-get install -y docker-compose-v2
 usermod -aG docker ubuntu

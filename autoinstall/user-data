@@ -10,6 +10,8 @@ autoinstall:
   storage:
     layout:
       name: lvm
+      # default caps / at 100G and leaves the rest of the disk unallocated
+      sizing-policy: all
 
   user-data:
     hostname: ubuntu
