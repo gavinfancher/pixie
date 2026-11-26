@@ -48,7 +48,7 @@ netboots by accident is left alone.
 When it reboots, log in with your SSH key:
 
 ```sh
-ssh gavin@<new-machine-ip>
+ssh ubuntu@<new-machine-ip>
 ```
 
 There is no password on the account -- keys only. Set one later with Ansible
@@ -59,8 +59,8 @@ Watch what happens: `docker compose logs -f dnsmasq`
 ## Adding a release
 
 ```sh
-mkdir images/ubuntu-24.04
-$EDITOR images/ubuntu-24.04/image.conf    # copy an existing one
+mkdir images/<release>
+$EDITOR images/<release>/image.conf    # copy an existing one
 docker compose up -d                      # bootstrap fetches it
 ```
 
@@ -112,8 +112,9 @@ cd ansible
 ansible-playbook playbook.yml
 ```
 
-Hosts are addressed by their Tailscale names, so this works from any network
-rather than only on the LAN.
+Hosts are listed by LAN IP in `ansible/inventory.ini`. The playbook sets each
+machine's hostname from that file and joins it to Tailscale, after which it can
+be managed from anywhere.
 
 ## Files
 

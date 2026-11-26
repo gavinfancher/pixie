@@ -3,3 +3,4 @@ boot/ipxe.efi
 images/*/image.iso
 images/*/vmlinuz
 images/*/initrd
+.DS_Store
